@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lex Udienze">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="robots" content="noindex, nofollow">
+<title>Lex Studio – Udienze</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="icon" href="icona-192.png">
+<style>
+  :root {
+    --blu: #1f3a5f; --blu2: #2c5282; --sfondo: #f2f4f7; --carta: #fff; --testo: #1f2937; --tenue: #6b7280;
+    --linea: #e5e7eb; --rosso: #c62828; --verde: #2e7d32; --arancio: #ef6c00; --azzurro: #1565c0;
+    --sicuro-alto: env(safe-area-inset-top, 0px); --sicuro-basso: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--testo);
+         background: var(--sfondo); -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .nascosto { display: none !important; }
+
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: var(--blu); color: #fff;
+           padding: calc(var(--sicuro-alto) + 10px) 16px 10px; }
+  .testata { display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; }
+  .testata h1 { font-size: 19px; margin: 0; flex: 1; font-weight: 700; letter-spacing: .2px; }
+  .testata button { background: rgba(255,255,255,.14); border: 0; color: #fff; border-radius: 10px;
+                    height: 36px; min-width: 40px; padding: 0 10px; font-size: 17px; }
+  .stato { max-width: 900px; margin: 4px auto 0; font-size: 12.5px; color: #cfd8e3; display: flex; gap: 6px;
+           align-items: center; }
+  .pallino { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; flex: none; }
+  .pallino.ok { background: #4ade80; } .pallino.attesa { background: #fbbf24; } .pallino.ko { background: #f87171; }
+  .cerca { max-width: 900px; margin: 8px auto 0; }
+  .cerca input { width: 100%; border: 0; border-radius: 10px; padding: 8px 12px; background: rgba(255,255,255,.95);
+                 color: var(--testo); font-size: 16px; }
+
+  main { padding: calc(var(--sicuro-alto) + 120px) 12px calc(var(--sicuro-basso) + 84px); max-width: 900px;
+         margin: 0 auto; }
+  .giorno { font-size: 13px; font-weight: 700; color: var(--tenue); text-transform: uppercase; letter-spacing: .5px;
+            margin: 18px 4px 6px; }
+  .giorno.oggi { color: var(--blu2); }
+  .scheda { background: var(--carta); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; display: flex;
+            gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); border-left: 5px solid var(--rosso); cursor: pointer; }
+  .scheda.Mediazione { border-left-color: var(--verde); }
+  .scheda.evasa { opacity: .62; }
+  .ora { flex: none; width: 50px; font-weight: 700; font-size: 17px; color: var(--blu); }
+  .ora small { display: block; font-weight: 500; font-size: 12px; color: var(--tenue); }
+  .corpo { flex: 1; min-width: 0; }
+  .titolo { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .riga { font-size: 14px; color: var(--tenue); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
+  .etichette { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .et { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: #eef2f7; color: var(--blu); }
+  .et.Udienza { background: #fdecea; color: var(--rosso); } .et.Mediazione { background: #e8f5e9; color: var(--verde); }
+  .et.da_inviare { background: #fff3e0; color: var(--arancio); } .et.inviato { background: #e3f2fd; color: var(--azzurro); }
+  .et.ricevuto { background: #e3f2fd; color: var(--azzurro); } .et.applicato { background: #e8f5e9; color: var(--verde); }
+  .et.scartato { background: #f3f4f6; color: var(--tenue); } .et.evasa { background: #f3f4f6; color: var(--tenue); }
+  .vuoto { text-align: center; color: var(--tenue); padding: 50px 20px; }
+  .vuoto b { display: block; font-size: 40px; margin-bottom: 6px; }
+
+  nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; background: rgba(255,255,255,.97);
+        border-top: 1px solid var(--linea); display: flex; justify-content: center;
+        padding-bottom: var(--sicuro-basso); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  nav button { flex: 1; max-width: 200px; border: 0; background: none; padding: 8px 0 6px; font-size: 11.5px;
+               color: var(--tenue); position: relative; }
+  nav button span { display: block; font-size: 22px; line-height: 1.1; }
+  nav button.attiva { color: var(--blu2); font-weight: 700; }
+  nav .num { position: absolute; top: 3px; left: 55%; background: var(--rosso); color: #fff; font-size: 11px;
+             font-weight: 700; border-radius: 10px; padding: 0 6px; min-width: 18px; }
+
+  /* finestra dell'esito */
+  .velo { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: flex-end;
+          justify-content: center; }
+  .foglio { background: var(--sfondo); width: 100%; max-width: 680px; max-height: calc(100% - var(--sicuro-alto) - 20px);
+            border-radius: 18px 18px 0 0; display: flex; flex-direction: column; animation: su .22s ease-out; }
+  @media (min-width: 700px) { .velo { align-items: center; } .foglio { border-radius: 18px; max-height: 90%; } }
+  @keyframes su { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .foglio-testa { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--linea);
+                  background: var(--carta); border-radius: 18px 18px 0 0; }
+  .foglio-testa h2 { flex: 1; font-size: 17px; margin: 0; text-align: center; }
+  .foglio-testa button { border: 0; background: none; color: var(--blu2); font-size: 16px; padding: 4px 6px; min-width: 70px; }
+  .foglio-testa .conferma { font-weight: 700; text-align: right; }
+  .foglio-corpo { overflow-y: auto; padding: 12px 14px calc(var(--sicuro-basso) + 20px); -webkit-overflow-scrolling: touch; }
+  .riquadro { background: var(--carta); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .riquadro h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--tenue); }
+  .dett { font-size: 15px; } .dett div { margin: 3px 0; } .dett b { font-weight: 600; }
+  .scelte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .scelte button { border: 2px solid var(--linea); background: #fff; border-radius: 12px; padding: 12px 8px;
+                   font-weight: 600; font-size: 15px; }
+  .scelte button.sel { border-color: var(--blu2); background: #e8eef7; color: var(--blu); }
+  .scelte button.rinvio.sel { border-color: var(--rosso); background: #fdecea; color: var(--rosso); }
+  label.campo { display: block; margin: 12px 0 4px; font-size: 14px; font-weight: 600; }
+  .campo-input, select, textarea { width: 100%; border: 1px solid #d1d5db; border-radius: 10px; padding: 10px 12px;
+                                   background: #fff; font-size: 16px; }
+  input[type=date].campo-input, input[type=time].campo-input { min-height: 44px; -webkit-appearance: none; }
+  textarea { min-height: 86px; resize: vertical; }
+  .due { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+  .nota { font-size: 13px; color: var(--tenue); margin-top: 6px; }
+  .errore { color: var(--rosso); font-weight: 600; margin-top: 10px; }
+  .pulsante { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font-weight: 700;
+              font-size: 16px; background: var(--blu2); color: #fff; margin-top: 12px; }
+  .pulsante.secondario { background: #fff; color: var(--blu2); border: 1px solid #c7d2e0; }
+  .pulsante.pericolo { background: #fff; color: var(--rosso); border: 1px solid #f3c0c0; }
+  .pulsante:disabled { opacity: .5; }
+  .esito-inviato { border-left: 4px solid var(--azzurro); }
+
+  .avviso { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--sicuro-basso) + 80px);
+            background: rgba(31,41,55,.94); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 30;
+            font-size: 15px; max-width: 90%; text-align: center; transition: opacity .3s; }
+
+  /* primo avvio */
+  #benvenuto { padding: calc(var(--sicuro-alto) + 40px) 20px 40px; max-width: 560px; margin: 0 auto; }
+  #benvenuto img { width: 84px; height: 84px; border-radius: 20px; display: block; margin: 0 auto 14px; }
+  #benvenuto h1 { text-align: center; font-size: 24px; margin: 0 0 6px; color: var(--blu); }
+  #benvenuto p { color: var(--tenue); }
+  ol.passi { padding-left: 20px; color: var(--testo); } ol.passi li { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<!-- primo avvio: collegamento con Lex Studio -->
+<section id="benvenuto" class="nascosto">
+  <img src="icona-180.png" alt="">
+  <h1>Lex Studio – Udienze</h1>
+  <p style="text-align:center">Esiti e rinvii di udienze e mediazioni, da inviare a Lex Studio.</p>
+  <div class="riquadro">
+    <h3>Collega l'app a Lex Studio</h3>
+    <ol class="passi">
+      <li>In Lex Studio apri <b>Impostazioni › App iPhone/iPad</b>.</li>
+      <li>Premi <b>«Copia il link per l'iPhone»</b> e mandalo a te stesso (email, Note, WhatsApp…).</li>
+      <li>Apri il link qui, oppure incolla qui sotto il link o il codice.</li>
+    </ol>
+    <textarea id="codice" placeholder="Incolla qui il link o il codice di collegamento" autocapitalize="off"
+              autocorrect="off" spellcheck="false" style="min-height:70px"></textarea>
+    <div id="erroreCodice" class="errore nascosto"></div>
+    <button class="pulsante" id="btnCollega">Collega</button>
+  </div>
+  <div class="riquadro nascosto" id="suggerimentoHome">
+    <h3>Mettila nella schermata Home</h3>
+    <p style="margin:0">In Safari tocca <b>Condividi</b> <span style="font-size:18px">⎋</span> e poi
+      <b>«Aggiungi alla schermata Home»</b>: si aprirà come una vera app e funzionerà anche senza rete.</p>
+  </div>
+</section>
+
+<!-- app -->
+<div id="app" class="nascosto">
+  <header>
+    <div class="testata">
+      <h1 id="titoloVista">Oggi</h1>
+      <button id="btnAggiorna" title="Aggiorna" aria-label="Aggiorna">⟳</button>
+      <button id="btnImpostazioni" title="Impostazioni" aria-label="Impostazioni">⚙︎</button>
+    </div>
+    <div class="stato"><span class="pallino" id="pallino"></span><span id="testoStato">…</span></div>
+    <div class="cerca"><input id="cerca" type="search" placeholder="Cerca pratica, cliente, ufficio…" autocomplete="off"></div>
+  </header>
+  <main id="elenco"></main>
+  <nav>
+    <button data-vista="oggi" class="attiva"><span>📅</span>Oggi</button>
+    <button data-vista="prossime"><span>🗓</span>Prossime</button>
+    <button data-vista="evadere"><span>⏳</span>Da evadere<b class="num nascosto" id="numEvadere"></b></button>
+    <button data-vista="inviati"><span>📤</span>Inviati<b class="num nascosto" id="numCoda"></b></button>
+  </nav>
+</div>
+
+<div id="velo" class="velo nascosto"></div>
+<div id="avviso" class="avviso nascosto"></div>
+
+<script>
+"use strict";
+const VERSIONE_APP = "1.0";
+const CHIAVI = { cfg: "lex_cfg", agenda: "lex_agenda", esiti: "lex_esiti" };
+const ESITI_UDIENZA = [
+  ["rinvio", "Rinviata"], ["riserva", "Trattenuta in decisione"],
+  ["effettuata", "Effettuata"], ["altro", "Altro"]];
+const ESITI_MEDIAZIONE = [
+  ["rinvio", "Rinvio a nuovo incontro"], ["effettuato", "Incontro effettuato"],
+  ["concluso", "Procedimento concluso"], ["altro", "Altro"]];
+// gli stessi testi di Lex Studio (mediazioni.py)
+const ESITI_FINALI_MEDIAZIONE = [
+  "Rinuncia prima del 1° incontro", "Negativa per mancata adesione / comparizione", "Negativa al 1° incontro",
+  "Accordo al 1° incontro", "Negativa dopo incontri successivi", "Accordo in incontri successivi"];
+const NOMI_ESITO = Object.fromEntries([...ESITI_UDIENZA, ...ESITI_MEDIAZIONE]);
+NOMI_ESITO.rinvio = "Rinvio";
+const NOMI_STATO = { da_inviare: "Da inviare", inviato: "Inviato", nuovo: "Inviato", ricevuto: "Arrivato in studio",
+                     applicato: "Confermato in Lex Studio", scartato: "Scartato in studio" };
+const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre",
+              "ottobre", "novembre", "dicembre"];
+
+// ---------------------------------------------------------------- memoria del dispositivo
+function leggi(chiave, predefinito) {
+  try { const v = localStorage.getItem(chiave); return v ? JSON.parse(v) : predefinito; }
+  catch (e) { return predefinito; }
+}
+function scrivi(chiave, valore) {
+  try { localStorage.setItem(chiave, JSON.stringify(valore)); }
+  catch (e) { avviso("Memoria del dispositivo non disponibile: " + e.message); }
+}
+let cfg = leggi(CHIAVI.cfg, null);
+let agenda = leggi(CHIAVI.agenda, { generata: "", scaricata: "", agenda: [] });
+let esiti = leggi(CHIAVI.esiti, []);
+let vista = "oggi";
+let ultimoErrore = "";
+let inSincronizzazione = false;
+
+// ---------------------------------------------------------------- date
+function pad(n) { return String(n).padStart(2, "0"); }
+function isoLocale(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function oggi() { return isoLocale(new Date()); }
+function dataIt(iso) {
+  if (!iso) return "";
+  const [a, m, g] = iso.slice(0, 10).split("-");
+  return g && m && a ? `${g}/${m}/${a}` : iso;
+}
+function dataEstesa(iso) {
+  const [a, m, g] = iso.split("-").map(Number);
+  const d = new Date(a, m - 1, g);
+  return `${GIORNI[d.getDay()]} ${g} ${MESI[m - 1]}${a !== new Date().getFullYear() ? " " + a : ""}`;
+}
+function oraDi(isoCompleto) {
+  if (!isoCompleto) return "";
+  const d = new Date(isoCompleto);
+  return isNaN(d) ? "" : `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function quando(isoCompleto) {
+  if (!isoCompleto) return "";
+  const d = new Date(isoCompleto);
+  if (isNaN(d)) return "";
+  const giorno = isoLocale(d) === oggi() ? "oggi" : dataIt(isoLocale(d));
+  return `${giorno} alle ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// ---------------------------------------------------------------- utilità
+function h(testo) {
+  return String(testo ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function nuovoId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+function dispositivo() { return /iPad|Macintosh/.test(navigator.userAgent) && "ontouchend" in document ? "iPad" : "iPhone"; }
+function standalone() { return window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; }
+let timerAvviso = null;
+function avviso(testo, durata = 2600) {
+  const el = document.getElementById("avviso");
+  el.textContent = testo; el.classList.remove("nascosto"); el.style.opacity = "1";
+  clearTimeout(timerAvviso);
+  timerAvviso = setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.classList.add("nascosto"), 300); }, durata);
+}
+function salvaEsiti() { scrivi(CHIAVI.esiti, esiti); }
+function esitoDi(idEvento) {
+  // l'ultimo esito inserito per quell'impegno (le correzioni sostituiscono i precedenti)
+  const lista = esiti.filter(e => String(e.evento_id) === String(idEvento));
+  return lista.length ? lista[lista.length - 1] : null;
+}
+function statoEsito(e) {
+  if (e.stato === "da_inviare") return "da_inviare";
+  return e.stato_studio || "inviato";
+}
+
+// ---------------------------------------------------------------- collegamento
+function decodificaCodice(testo) {
+  testo = (testo || "").trim();
+  const m = testo.match(/[#&?]c=([A-Za-z0-9\-_=]+)/);
+  if (m) testo = m[1];
+  testo = testo.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  while (testo.length % 4) testo += "=";
+  let dati;
+  try { dati = JSON.parse(decodeURIComponent(escape(atob(testo)))); }
+  catch (e) { throw new Error("Codice non valido: copialo di nuovo da Lex Studio."); }
+  if (!dati.u || !dati.k || !/^https:\/\/script\.google(usercontent)?\.com\//.test(dati.u))
+    throw new Error("Codice incompleto: copialo di nuovo da Lex Studio.");
+  return { url: dati.u, chiave: dati.k, nome: dati.n || "" };
+}
+
+async function chiama(azione, dati = {}) {
+  if (!cfg) throw new Error("App non collegata a Lex Studio");
+  const controllo = new AbortController();
+  const timer = setTimeout(() => controllo.abort(), 30000);
+  let risposta;
+  try {
+    risposta = await fetch(cfg.url, {
+      method: "POST", redirect: "follow", cache: "no-store", signal: controllo.signal,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ chiave: cfg.chiave, azione }, dati))
+    });
+  } catch (e) {
+    throw new Error(navigator.onLine === false ? "Senza rete" : "Google non raggiungibile");
+  } finally { clearTimeout(timer); }
+  let j;
+  try { j = await risposta.json(); } catch (e) { throw new Error("Risposta non valida da Google (" + risposta.status + ")"); }
+  if (!j.ok) throw new Error(j.errore || "Errore sconosciuto");
+  return j;
+}
+
+async function sincronizza(manuale = false) {
+  if (!cfg || inSincronizzazione) return;
+  inSincronizzazione = true;
+  aggiornaStato("sincronizzo");
+  try {
+    // 1. invio degli esiti in coda
+    const daInviare = esiti.filter(e => e.stato === "da_inviare");
+    if (daInviare.length) {
+      const pacchetto = daInviare.map(e => { const c = Object.assign({}, e); delete c.stato; delete c.stato_studio; return c; });
+      const r = await chiama("invia", { aggiornamenti: pacchetto });
+      const accettati = new Set(r.accettati || []);
+      esiti.forEach(e => { if (accettati.has(e.id)) { e.stato = "inviato"; e.inviato_il = new Date().toISOString(); e.stato_studio = e.stato_studio || "nuovo"; } });
+      salvaEsiti();
+      if (accettati.size) avviso(accettati.size === 1 ? "Esito inviato a Lex Studio ✓" : `${accettati.size} esiti inviati a Lex Studio ✓`);
+    }
+    // 2. agenda aggiornata e stato degli esiti già inviati
+    const daSeguire = esiti.filter(e => e.stato !== "da_inviare" && !["applicato", "scartato"].includes(e.stato_studio)).map(e => e.id);
+    const r = await chiama("agenda_leggi", { ids: daSeguire });
+    agenda = { generata: r.generata || "", scaricata: new Date().toISOString(), agenda: r.agenda || [] };
+    scrivi(CHIAVI.agenda, agenda);
+    let cambiati = 0;
+    for (const [id, s] of Object.entries(r.stati || {})) {
+      const e = esiti.find(x => x.id === id);
+      if (e && e.stato_studio !== s.stato) { e.stato_studio = s.stato; cambiati++; }
+    }
+    if (cambiati) salvaEsiti();
+    pulisciVecchi();
+    ultimoErrore = "";
+    if (manuale) avviso("Aggiornato ✓", 1400);
+  } catch (e) {
+    ultimoErrore = e.message;
+    if (manuale) avviso(e.message === "Senza rete" ? "Senza rete: gli esiti partiranno da soli appena torna il segnale." : "Non aggiornato: " + e.message, 3500);
+  } finally {
+    inSincronizzazione = false;
+    aggiornaStato();
+    disegna();
+  }
+}
+
+function pulisciVecchi() {
+  // tiene sul telefono gli esiti degli ultimi 60 giorni (quelli non ancora inviati restano sempre)
+  const limite = Date.now() - 60 * 86400000;
+  const prima = esiti.length;
+  esiti = esiti.filter(e => e.stato === "da_inviare" || new Date(e.creato_il).getTime() > limite);
+  if (esiti.length !== prima) salvaEsiti();
+}
+
+function aggiornaStato(fase) {
+  const p = document.getElementById("pallino"), t = document.getElementById("testoStato");
+  const coda = esiti.filter(e => e.stato === "da_inviare").length;
+  p.className = "pallino";
+  if (fase === "sincronizzo") { p.classList.add("attesa"); t.textContent = "Aggiornamento in corso…"; }
+  else if (ultimoErrore) {
+    p.classList.add("ko");
+    t.textContent = (ultimoErrore === "Senza rete" ? "Senza rete" : ultimoErrore)
+      + (coda ? ` · ${coda} da inviare` : "") + (agenda.scaricata ? ` · agenda del ${quando(agenda.scaricata)}` : "");
+  } else if (coda) { p.classList.add("attesa"); t.textContent = `${coda} esiti in attesa di invio`; }
+  else if (agenda.scaricata) {
+    p.classList.add("ok");
+    t.textContent = `Aggiornato ${quando(agenda.scaricata)}` + (agenda.generata ? ` · agenda di Lex Studio ${quando(agenda.generata)}` : "");
+  } else t.textContent = "Non ancora aggiornato";
+  const nc = document.getElementById("numCoda");
+  nc.textContent = coda; nc.classList.toggle("nascosto", !coda);
+}
+
+// ---------------------------------------------------------------- elenchi
+function testoRicerca(ev) {
+  return [ev.titolo, ev.luogo, ev.pratica_numero, ev.pratica, ev.cliente, ev.controparti, ev.rg, ev.giudice,
+          ev.autorita, ev.mediazione && ev.mediazione.numero].join(" ").toLowerCase();
+}
+function impegniDaEvadere() {
+  const o = oggi();
+  return agenda.agenda.filter(ev => ev.data < o && !ev.completato && !esitoDi(ev.id));
+}
+function disegna() {
+  const el = document.getElementById("elenco");
+  const filtro = document.getElementById("cerca").value.trim().toLowerCase();
+  const parole = filtro.split(/\s+/).filter(Boolean);
+  const passa = ev => !parole.length || parole.every(p => testoRicerca(ev).includes(p));
+  const o = oggi();
+  const n = impegniDaEvadere().length;
+  const ne = document.getElementById("numEvadere");
+  ne.textContent = n; ne.classList.toggle("nascosto", !n);
+  aggiornaStato(inSincronizzazione ? "sincronizzo" : undefined);
+
+  if (vista === "inviati") { disegnaInviati(el, parole); return; }
+  let lista;
+  if (vista === "oggi") lista = agenda.agenda.filter(ev => ev.data === o);
+  else if (vista === "prossime") lista = agenda.agenda.filter(ev => ev.data > o);
+  else lista = impegniDaEvadere().reverse();
+  lista = lista.filter(passa);
+  if (!lista.length) {
+    const msg = { oggi: ["☕", "Nessuna udienza o mediazione oggi."], prossime: ["🗓", "Nessun impegno nei prossimi giorni."],
+                  evadere: ["✅", "Niente da evadere: tutte le udienze passate hanno un esito."] }[vista];
+    el.innerHTML = parole.length ? `<div class="vuoto"><b>🔍</b>Nessun risultato per «${h(filtro)}».</div>`
+      : (agenda.scaricata ? `<div class="vuoto"><b>${msg[0]}</b>${msg[1]}</div>`
+                          : `<div class="vuoto"><b>⟳</b>Agenda non ancora scaricata.<br>Tocca ⟳ in alto quando c'è rete.</div>`);
+    return;
+  }
+  let html = "", giornoCorrente = "";
+  for (const ev of lista) {
+    if (ev.data !== giornoCorrente) {
+      giornoCorrente = ev.data;
+      html += `<div class="giorno ${ev.data === o ? "oggi" : ""}">${h(ev.data === o ? "Oggi · " + dataEstesa(ev.data) : dataEstesa(ev.data))} · ${dataIt(ev.data)}</div>`;
+    }
+    html += schedaImpegno(ev);
+  }
+  el.innerHTML = html;
+}
+function schedaImpegno(ev) {
+  const es = esitoDi(ev.id);
+  const etichette = [`<span class="et ${h(ev.tipo)}">${h(ev.tipo)}</span>`];
+  if (es) {
+    const st = statoEsito(es);
+    etichette.push(`<span class="et ${st}">${h(NOMI_ESITO[es.esito] || es.esito)} · ${h(NOMI_STATO[st])}</span>`);
+  } else if (ev.completato) etichette.push(`<span class="et evasa">Evasa in studio</span>`);
+  const pratica = [ev.pratica_numero, ev.cliente && ev.controparti ? `${ev.cliente} / ${ev.controparti}` : (ev.cliente || ev.pratica)]
+    .filter(Boolean).join(" · ");
+  const ufficio = [ev.rg ? "RG " + ev.rg : "", ev.giudice ? "G. " + ev.giudice : ""].filter(Boolean).join(" · ");
+  return `<div class="scheda ${h(ev.tipo)} ${ev.completato || es ? "evasa" : ""}" data-id="${h(ev.id)}">
+    <div class="ora">${h(ev.ora || "—")}${ev.ora_fine ? `<small>${h(ev.ora_fine)}</small>` : ""}</div>
+    <div class="corpo">
+      <div class="titolo">${h(ev.titolo)}</div>
+      ${pratica ? `<div class="riga">📁 ${h(pratica)}</div>` : ""}
+      ${ev.luogo ? `<div class="riga">📍 ${h(ev.luogo)}</div>` : ""}
+      ${ufficio ? `<div class="riga">⚖️ ${h(ufficio)}</div>` : ""}
+      <div class="etichette">${etichette.join("")}</div>
+    </div></div>`;
+}
+function disegnaInviati(el, parole) {
+  let lista = esiti.slice().reverse();
+  if (parole.length) lista = lista.filter(e => parole.every(p => testoRicerca(e.impegno || {}).includes(p)));
+  if (!lista.length) { el.innerHTML = `<div class="vuoto"><b>📤</b>Nessun esito inserito negli ultimi 60 giorni.</div>`; return; }
+  el.innerHTML = lista.map(e => {
+    const ev = e.impegno || {};
+    const st = statoEsito(e);
+    return `<div class="scheda ${h(ev.tipo || e.tipo_impegno)}" data-esito="${h(e.id)}">
+      <div class="ora">${h(dataIt(ev.data).slice(0, 5))}<small>${h(ev.ora || "")}</small></div>
+      <div class="corpo">
+        <div class="titolo">${h(ev.titolo || "")}</div>
+        ${ev.pratica_numero || ev.cliente ? `<div class="riga">📁 ${h([ev.pratica_numero, ev.cliente].filter(Boolean).join(" · "))}</div>` : ""}
+        <div class="riga">➜ ${h(riassunto(e))}</div>
+        <div class="etichette"><span class="et ${st}">${h(NOMI_STATO[st])}</span>
+          <span class="et">inserito ${h(quando(e.creato_il))}</span></div>
+      </div></div>`;
+  }).join("");
+}
+function riassunto(e) {
+  let t = NOMI_ESITO[e.esito] || e.esito;
+  if (e.esito === "rinvio") t = `Rinvio al ${dataIt(e.data_rinvio)} ore ${e.ora_rinvio}` + (e.attivita ? ` – ${e.attivita}` : "");
+  if (e.esito === "concluso" && e.esito_mediazione) t = `Concluso: ${e.esito_mediazione}`;
+  if (e.termini) t += ` · termini: ${e.termini}`;
+  return t;
+}
+
+// ---------------------------------------------------------------- finestra dell'esito
+function chiudiFoglio() { const v = document.getElementById("velo"); v.classList.add("nascosto"); v.innerHTML = ""; }
+function dettaglioImpegno(ev) {
+  const righe = [
+    ["Data", `${dataEstesa(ev.data)} · ${dataIt(ev.data)}${ev.ora ? " ore " + ev.ora : ""}`],
+    ["Pratica", [ev.pratica_numero, ev.pratica].filter(Boolean).join(" – ")],
+    ["Cliente", ev.cliente], ["Controparte", ev.controparti],
+    ["Ufficio", ev.autorita], ["Luogo", ev.luogo], ["R.G.", ev.rg], ["Giudice", ev.giudice],
+    ["Mediazione", ev.mediazione ? `n. ${ev.mediazione.numero}${ev.mediazione.esito ? " – " + ev.mediazione.esito : ""}` : ""]
+  ].filter(r => r[1]);
+  return `<div class="riquadro"><h3>${h(ev.tipo)}</h3>
+    <div class="dett"><div><b>${h(ev.titolo)}</b></div>${righe.map(r => `<div><span style="color:var(--tenue)">${h(r[0])}:</span> ${h(r[1])}</div>`).join("")}
+    ${ev.note ? `<div style="color:var(--tenue);white-space:pre-wrap;margin-top:6px;font-size:14px">${h(ev.note)}</div>` : ""}</div></div>`;
+}
+
+function apriImpegno(id) {
+  const ev = agenda.agenda.find(x => String(x.id) === String(id));
+  if (!ev) return;
+  const es = esitoDi(id);
+  if (es && es.stato !== "da_inviare") { apriEsitoInviato(es, ev); return; }
+  apriModulo(ev, es);
+}
+
+function apriModulo(ev, esistente, correzioneDi) {
+  const mediazione = ev.tipo === "Mediazione";
+  const scelte = mediazione ? ESITI_MEDIAZIONE : ESITI_UDIENZA;
+  const v = esistente || {};
+  const velo = document.getElementById("velo");
+  velo.innerHTML = `<div class="foglio" role="dialog">
+    <div class="foglio-testa"><button id="fAnnulla">Annulla</button><h2>${correzioneDi ? "Correggi esito" : "Esito"}</h2>
+      <button class="conferma" id="fSalva">Invia</button></div>
+    <div class="foglio-corpo">
+      ${dettaglioImpegno(ev)}
+      <div class="riquadro"><h3>Com'è andata?</h3>
+        <div class="scelte">${scelte.map(([k, t]) => `<button type="button" data-esito="${k}" class="${k === "rinvio" ? "rinvio" : ""}">${h(t)}</button>`).join("")}</div>
+        <div id="campiRinvio" class="nascosto">
+          <div class="due">
+            <div><label class="campo" for="fData">${mediazione ? "Data del nuovo incontro" : "Data dell'udienza di rinvio"}</label>
+              <input class="campo-input" type="date" id="fData"></div>
+            <div><label class="campo" for="fOra">Ora</label><input class="campo-input" type="time" id="fOra" step="300"></div>
+          </div>
+          <div class="nota" id="fDataEstesa"></div>
+          <label class="campo" for="fAttivita">${mediazione ? "Descrizione del nuovo incontro" : "Attività del rinvio"}</label>
+          <input class="campo-input" id="fAttivita" placeholder="${mediazione ? "es. secondo incontro" : "es. precisazione delle conclusioni"}">
+        </div>
+        <div id="campiEsitoFinale" class="nascosto">
+          <label class="campo" for="fEsitoFinale">Esito del procedimento</label>
+          <select id="fEsitoFinale"><option value="">— scegli —</option>${ESITI_FINALI_MEDIAZIONE.map(t => `<option>${h(t)}</option>`).join("")}</select>
+        </div>
+        <div id="campiTermini" class="nascosto">
+          <label class="campo" for="fTermini">Termini assegnati</label>
+          <input class="campo-input" id="fTermini" placeholder="es. art. 171-ter 30/30/20 gg; conclusionali 60+20">
+        </div>
+        <label class="campo" for="fNote">Note</label>
+        <textarea id="fNote" placeholder="Cosa è successo, cosa resta da fare…"></textarea>
+        <div id="fErrore" class="errore nascosto"></div>
+        <button class="pulsante" id="fSalva2">${navigator.onLine === false ? "Salva (partirà appena c'è rete)" : "Invia a Lex Studio"}</button>
+        ${esistente && !correzioneDi ? `<button class="pulsante pericolo" id="fElimina">Elimina questo esito (non ancora inviato)</button>` : ""}
+      </div>
+    </div></div>`;
+  velo.classList.remove("nascosto");
+  let scelto = v.esito || "";
+  const $ = s => velo.querySelector(s);
+  $("#fData").value = v.data_rinvio || "";
+  $("#fOra").value = v.ora_rinvio || "";
+  $("#fAttivita").value = v.attivita || "";
+  $("#fTermini").value = v.termini || "";
+  $("#fNote").value = v.note || "";
+  $("#fEsitoFinale").value = v.esito_mediazione || "";
+  function mostra() {
+    velo.querySelectorAll(".scelte button").forEach(b => b.classList.toggle("sel", b.dataset.esito === scelto));
+    $("#campiRinvio").classList.toggle("nascosto", scelto !== "rinvio");
+    $("#campiEsitoFinale").classList.toggle("nascosto", scelto !== "concluso");
+    $("#campiTermini").classList.toggle("nascosto", mediazione || !["rinvio", "riserva"].includes(scelto));
+    const d = $("#fData").value;
+    $("#fDataEstesa").textContent = d ? `${dataEstesa(d)} · ${dataIt(d)}` : "";
+  }
+  velo.querySelectorAll(".scelte button").forEach(b => b.onclick = () => { scelto = b.dataset.esito; mostra(); });
+  $("#fData").oninput = mostra;
+  mostra();
+  $("#fAnnulla").onclick = chiudiFoglio;
+  velo.onclick = e => { if (e.target === velo) chiudiFoglio(); };
+  const salva = () => {
+    const errore = t => { const el = $("#fErrore"); el.textContent = t; el.classList.remove("nascosto"); };
+    if (!scelto) return errore("Scegli com'è andata.");
+    const dati = {
+      esito: scelto, note: $("#fNote").value.trim(),
+      data_rinvio: scelto === "rinvio" ? $("#fData").value : "",
+      ora_rinvio: scelto === "rinvio" ? $("#fOra").value : "",
+      attivita: scelto === "rinvio" ? $("#fAttivita").value.trim() : "",
+      termini: !mediazione && ["rinvio", "riserva"].includes(scelto) ? $("#fTermini").value.trim() : "",
+      esito_mediazione: scelto === "concluso" ? $("#fEsitoFinale").value : ""
+    };
+    if (scelto === "rinvio") {
+      if (!dati.data_rinvio) return errore("Indica la data del rinvio.");
+      if (!dati.ora_rinvio) return errore("Indica l'ora del rinvio.");
+      if (dati.data_rinvio <= ev.data) return errore("La data del rinvio deve essere successiva a quella dell'impegno.");
+    }
+    if (scelto === "concluso" && !dati.esito_mediazione) return errore("Scegli l'esito del procedimento.");
+    if (scelto === "altro" && !dati.note) return errore("Scrivi nelle note cosa è successo.");
+    const record = Object.assign(esistente && !correzioneDi ? esistente : { id: nuovoId() }, dati, {
+      evento_id: ev.id, tipo_impegno: ev.tipo, stato: "da_inviare", stato_studio: "",
+      creato_il: (esistente && !correzioneDi && esistente.creato_il) || new Date().toISOString(),
+      modificato_il: new Date().toISOString(), dispositivo: dispositivo(), versione_app: VERSIONE_APP,
+      correzione_di: correzioneDi || (esistente && esistente.correzione_di) || "",
+      impegno: { tipo: ev.tipo, data: ev.data, ora: ev.ora, titolo: ev.titolo, luogo: ev.luogo,
+                 pratica_numero: ev.pratica_numero, pratica: ev.pratica, cliente: ev.cliente,
+                 controparti: ev.controparti, rg: ev.rg }
+    });
+    if (!esistente || correzioneDi) esiti.push(record);
+    salvaEsiti();
+    chiudiFoglio();
+    disegna();
+    if (navigator.onLine === false) avviso("Salvato sul telefono: partirà appena torna la rete.", 3200);
+    sincronizza();
+  };
+  $("#fSalva").onclick = salva; $("#fSalva2").onclick = salva;
+  if ($("#fElimina")) $("#fElimina").onclick = () => {
+    if (!confirm("Eliminare questo esito? Non è ancora stato inviato.")) return;
+    esiti = esiti.filter(x => x.id !== esistente.id); salvaEsiti(); chiudiFoglio(); disegna();
+  };
+}
+
+function apriEsitoInviato(es, ev) {
+  ev = ev || agenda.agenda.find(x => String(x.id) === String(es.evento_id)) || Object.assign({ id: es.evento_id }, es.impegno);
+  const st = statoEsito(es);
+  const velo = document.getElementById("velo");
+  const righe = [["Esito", NOMI_ESITO[es.esito] || es.esito]];
+  if (es.esito === "rinvio") righe.push(["Rinvio", `${dataEstesa(es.data_rinvio)} · ${dataIt(es.data_rinvio)} ore ${es.ora_rinvio}`], ["Attività", es.attivita]);
+  if (es.esito_mediazione) righe.push(["Esito procedimento", es.esito_mediazione]);
+  righe.push(["Termini", es.termini], ["Note", es.note], ["Inserito", quando(es.creato_il)], ["Stato", NOMI_STATO[st]]);
+  velo.innerHTML = `<div class="foglio" role="dialog">
+    <div class="foglio-testa"><button id="fChiudi">Chiudi</button><h2>Esito inviato</h2><span style="min-width:70px"></span></div>
+    <div class="foglio-corpo">
+      ${dettaglioImpegno(ev)}
+      <div class="riquadro esito-inviato"><h3>${h(NOMI_STATO[st])}</h3>
+        <div class="dett">${righe.filter(r => r[1]).map(r => `<div><span style="color:var(--tenue)">${h(r[0])}:</span> <span style="white-space:pre-wrap">${h(r[1])}</span></div>`).join("")}</div>
+        <p class="nota">${st === "applicato" ? "Hai già confermato questo esito in Lex Studio." :
+          st === "scartato" ? "In studio questo esito è stato scartato." :
+          "L'esito è arrivato: lo confermi in Lex Studio da «📱 Da iPhone» nella scheda Oggi."}</p>
+        ${st !== "applicato" ? `<button class="pulsante secondario" id="fCorreggi">Invia una correzione</button>` : ""}
+      </div>
+    </div></div>`;
+  velo.classList.remove("nascosto");
+  velo.querySelector("#fChiudi").onclick = chiudiFoglio;
+  velo.onclick = e => { if (e.target === velo) chiudiFoglio(); };
+  const c = velo.querySelector("#fCorreggi");
+  if (c) c.onclick = () => apriModulo(ev, Object.assign({}, es), es.id);
+}
+
+// ---------------------------------------------------------------- impostazioni
+function apriImpostazioni() {
+  const velo = document.getElementById("velo");
+  const coda = esiti.filter(e => e.stato === "da_inviare").length;
+  velo.innerHTML = `<div class="foglio" role="dialog">
+    <div class="foglio-testa"><button id="fChiudi">Chiudi</button><h2>Impostazioni</h2><span style="min-width:70px"></span></div>
+    <div class="foglio-corpo">
+      <div class="riquadro"><h3>Collegamento</h3>
+        <div class="dett"><div>Collegata a Lex Studio${cfg.nome ? " – " + h(cfg.nome) : ""}</div>
+          <div style="color:var(--tenue);font-size:13px;word-break:break-all">${h(cfg.url.replace(/\/exec.*$/, "/…"))}</div>
+          <div>Agenda: ${agenda.agenda.length} impegni${agenda.scaricata ? ", scaricata " + h(quando(agenda.scaricata)) : ""}</div>
+          <div>Esiti in attesa di invio: ${coda}</div></div>
+        <button class="pulsante secondario" id="fProva">Prova il collegamento</button>
+      </div>
+      <div class="riquadro"><h3>Riservatezza</h3>
+        <p class="nota" style="margin-top:0">Sul dispositivo restano solo le udienze e le mediazioni dei prossimi 60 giorni
+          (e dei 15 passati) e gli esiti degli ultimi 60 giorni. Proteggi l'iPhone con Face ID o codice.</p>
+        <button class="pulsante pericolo" id="fScollega">Scollega e cancella i dati da questo dispositivo</button>
+      </div>
+      <p class="nota" style="text-align:center">Lex Studio – Udienze · versione ${VERSIONE_APP} · ${dispositivo()}${standalone() ? "" : " · aperta in Safari"}</p>
+    </div></div>`;
+  velo.classList.remove("nascosto");
+  velo.querySelector("#fChiudi").onclick = chiudiFoglio;
+  velo.onclick = e => { if (e.target === velo) chiudiFoglio(); };
+  velo.querySelector("#fProva").onclick = async () => {
+    try { await chiama("prova"); avviso("Collegamento riuscito ✓"); }
+    catch (e) { avviso("Collegamento non riuscito: " + e.message, 4000); }
+  };
+  velo.querySelector("#fScollega").onclick = () => {
+    const testo = coda ? `Attenzione: ${coda} esiti non sono ancora stati inviati e andranno persi.\n\nScollegare comunque?`
+                       : "Scollegare l'app e cancellare agenda ed esiti da questo dispositivo?";
+    if (!confirm(testo)) return;
+    Object.values(CHIAVI).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  };
+}
+
+// ---------------------------------------------------------------- avvio
+function mostraBenvenuto() {
+  document.getElementById("app").classList.add("nascosto");
+  document.getElementById("benvenuto").classList.remove("nascosto");
+  document.getElementById("btnCollega").onclick = () => collegaCon(document.getElementById("codice").value);
+}
+async function collegaCon(testo) {
+  const err = document.getElementById("erroreCodice");
+  err.classList.add("nascosto");
+  let nuovo;
+  try { nuovo = decodificaCodice(testo); }
+  catch (e) { err.textContent = e.message; err.classList.remove("nascosto"); return; }
+  cfg = nuovo; scrivi(CHIAVI.cfg, cfg);
+  avviaApp();
+  if (!standalone()) avviso("Collegata ✓ Ora tocca Condividi › «Aggiungi alla schermata Home».", 6000);
+  else avviso("Collegata a Lex Studio ✓");
+}
+function avviaApp() {
+  document.getElementById("benvenuto").classList.add("nascosto");
+  document.getElementById("app").classList.remove("nascosto");
+  disegna();
+  sincronizza();
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  vista = b.dataset.vista;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("attiva", x === b));
+  document.getElementById("titoloVista").textContent = { oggi: "Oggi", prossime: "Prossime", evadere: "Da evadere", inviati: "Esiti inviati" }[vista];
+  window.scrollTo(0, 0);
+  disegna();
+});
+document.getElementById("elenco").addEventListener("click", e => {
+  const s = e.target.closest(".scheda");
+  if (!s) return;
+  if (s.dataset.id) apriImpegno(s.dataset.id);
+  else if (s.dataset.esito) { const es = esiti.find(x => x.id === s.dataset.esito); if (es) (es.stato === "da_inviare" ? apriImpegnoDaEsito(es) : apriEsitoInviato(es)); }
+});
+function apriImpegnoDaEsito(es) {
+  const ev = agenda.agenda.find(x => String(x.id) === String(es.evento_id)) || Object.assign({ id: es.evento_id }, es.impegno);
+  apriModulo(ev, es);
+}
+document.getElementById("cerca").addEventListener("input", disegna);
+document.getElementById("btnAggiorna").onclick = () => sincronizza(true);
+document.getElementById("btnImpostazioni").onclick = apriImpostazioni;
+window.addEventListener("online", () => sincronizza());
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizza(); });
+setInterval(() => { if (document.visibilityState === "visible") sincronizza(); }, 2 * 60 * 1000);
+// a mezzanotte cambia «oggi»
+setInterval(() => { if (document.visibilityState === "visible" && !document.getElementById("app").classList.contains("nascosto")) disegna(); }, 60 * 1000);
+
+(function inizio() {
+  const m = location.hash.match(/[#&]c=([A-Za-z0-9\-_=]+)/);
+  if (m) {
+    history.replaceState(null, "", location.pathname + location.search);
+    try {
+      const nuovo = decodificaCodice(m[1]);
+      const cambia = !cfg || cfg.url !== nuovo.url || cfg.chiave !== nuovo.chiave;
+      cfg = nuovo; scrivi(CHIAVI.cfg, cfg);
+      if (cambia) setTimeout(() => avviso(standalone() ? "Collegata a Lex Studio ✓" : "Collegata ✓ Ora tocca Condividi › «Aggiungi alla schermata Home».", 6000), 300);
+    } catch (e) { setTimeout(() => avviso(e.message, 4000), 300); }
+  }
+  if (!cfg) {
+    mostraBenvenuto();
+    if (!standalone()) document.getElementById("suggerimentoHome").classList.remove("nascosto");
+  } else avviaApp();
+  // lo spazio sotto la testata segue la sua altezza (la riga di stato può andare a capo)
+  const testata = document.querySelector("header"), principale = document.getElementById("elenco");
+  const adatta = () => { principale.style.paddingTop = (testata.offsetHeight + 8) + "px"; };
+  if (window.ResizeObserver) new ResizeObserver(adatta).observe(testata);
+  window.addEventListener("resize", adatta); adatta();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
