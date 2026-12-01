@@ -1,7 +1,7 @@
 /* Lex Studio – Udienze: fa funzionare l'app anche senza rete.
    Tiene in memoria solo i file dell'app (nessun dato delle pratiche: quelli stanno nella memoria
    dell'app sul dispositivo). Le chiamate a Google passano sempre dalla rete. */
-const VERSIONE = "lexudienze-1.0";
+const VERSIONE = "lexudienze-1.0.1";
 const FILE = ["./", "index.html", "manifest.json", "icona-180.png", "icona-192.png", "icona-512.png"];
 
 self.addEventListener("install", e => {

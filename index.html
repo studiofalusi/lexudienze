@@ -172,7 +172,7 @@
 
 <script>
 "use strict";
-const VERSIONE_APP = "1.0";
+const VERSIONE_APP = "1.0.1";
 const CHIAVI = { cfg: "lex_cfg", agenda: "lex_agenda", esiti: "lex_esiti" };
 const ESITI_UDIENZA = [
   ["rinvio", "Rinviata"], ["riserva", "Trattenuta in decisione"],
@@ -207,6 +207,7 @@ let esiti = leggi(CHIAVI.esiti, []);
 let vista = "oggi";
 let ultimoErrore = "";
 let inSincronizzazione = false;
+let ancoraDaFare = false;   // richiesta arrivata mentre un aggiornamento era già in corso
 
 // ---------------------------------------------------------------- date
 function pad(n) { return String(n).padStart(2, "0"); }
@@ -299,17 +300,34 @@ async function chiama(azione, dati = {}) {
 }
 
 async function sincronizza(manuale = false) {
-  if (!cfg || inSincronizzazione) return;
+  if (!cfg) return;
+  if (inSincronizzazione) { ancoraDaFare = true; return; }
   inSincronizzazione = true;
+  ancoraDaFare = false;
   aggiornaStato("sincronizzo");
   try {
     // 1. invio degli esiti in coda
     const daInviare = esiti.filter(e => e.stato === "da_inviare");
     if (daInviare.length) {
       const pacchetto = daInviare.map(e => { const c = Object.assign({}, e); delete c.stato; delete c.stato_studio; return c; });
+      // versione esatta di ogni esito spedito: se nel frattempo viene modificato, resta «da inviare» e riparte
+      const spediti = new Map(pacchetto.map(c => [c.id, c.modificato_il]));
       const r = await chiama("invia", { aggiornamenti: pacchetto });
       const accettati = new Set(r.accettati || []);
-      esiti.forEach(e => { if (accettati.has(e.id)) { e.stato = "inviato"; e.inviato_il = new Date().toISOString(); e.stato_studio = e.stato_studio || "nuovo"; } });
+      let rimasti = 0;
+      esiti.forEach(e => {
+        if (!accettati.has(e.id)) return;
+        if (e.stato === "da_inviare" && e.modificato_il !== spediti.get(e.id)) {
+          // modificato mentre partiva: la versione arrivata in studio resta, questa riparte come correzione
+          const arrivato = Object.assign({}, pacchetto.find(c => c.id === e.id), {
+            stato: "inviato", inviato_il: new Date().toISOString(), stato_studio: "nuovo" });
+          e.correzione_di = e.id; e.id = nuovoId();
+          esiti.splice(esiti.indexOf(e), 0, arrivato);
+          rimasti++; return;
+        }
+        e.stato = "inviato"; e.inviato_il = new Date().toISOString(); e.stato_studio = e.stato_studio || "nuovo";
+      });
+      if (rimasti) ancoraDaFare = true;
       salvaEsiti();
       if (accettati.size) avviso(accettati.size === 1 ? "Esito inviato a Lex Studio ✓" : `${accettati.size} esiti inviati a Lex Studio ✓`);
     }
@@ -334,6 +352,7 @@ async function sincronizza(manuale = false) {
     inSincronizzazione = false;
     aggiornaStato();
     disegna();
+    if (ancoraDaFare && !ultimoErrore) setTimeout(() => sincronizza(), 300);
   }
 }
 
@@ -685,6 +704,8 @@ document.getElementById("cerca").addEventListener("input", disegna);
 document.getElementById("btnAggiorna").onclick = () => sincronizza(true);
 document.getElementById("btnImpostazioni").onclick = apriImpostazioni;
 window.addEventListener("online", () => sincronizza());
+// link di collegamento aperto mentre l'app è già aperta nella stessa scheda di Safari
+window.addEventListener("hashchange", () => { if (/[#&]c=/.test(location.hash)) location.reload(); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizza(); });
 setInterval(() => { if (document.visibilityState === "visible") sincronizza(); }, 2 * 60 * 1000);
 // a mezzanotte cambia «oggi»
